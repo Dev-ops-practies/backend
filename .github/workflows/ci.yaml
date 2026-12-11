@@ -51,4 +51,3 @@ jobs:
     name: Security Pipeline
     needs: ci
     uses: ./.github/workflows/security.yaml
-    secrets: inherit
