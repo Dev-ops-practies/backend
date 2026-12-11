@@ -58,6 +58,7 @@ jobs:
           scan-type: "fs"
           scan-ref: "."
           scanners: "vuln"
+          version: "v0.77.0"
           format: "table"
           severity: "HIGH,CRITICAL"
           exit-code: "1"
