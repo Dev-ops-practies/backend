@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      DATABASE_URL: postgresql://neondb_owner:npg_mpbQOILAZ4x5@ep-morning-darkness-bdk41hyi-pooler.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/task_manager_ci
 
     steps:
       - name: Checkout source code
