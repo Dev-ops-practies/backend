@@ -90,7 +90,8 @@ router.post('/login', async (req, res) => {
     const token = generateToken({ userId: user.id });
 
     // Return user data (without password)
-    const { password: _, ...userWithoutPassword } = user;
+    const userWithoutPassword = { ...user };
+    delete userWithoutPassword.password;
 
     res.json({
       message: 'Login successful',

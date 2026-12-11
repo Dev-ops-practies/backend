@@ -1,0 +1,54 @@
+
+name: CI Pipeline
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Backend CI
+    runs-on: ubuntu-latest
+
+    env:
+      DATABASE_URL: postgresql://neondb_owner:npg_mpbQOILAZ4x5@ep-morning-darkness-bdk41hyi-pooler.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: ESLint check
+        run: npm run lint
+
+      - name: Validate Prisma schema
+        run: npx prisma validate
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Check JavaScript syntax
+        run: |
+          find src -name "*.js" -exec node --check {} \;
+
+      - name: Build backend
+        run: npm run build
+
+  security:
+    name: Security Pipeline
+    needs: ci
+    uses: ./.github/workflows/security.yaml
+    secrets: inherit

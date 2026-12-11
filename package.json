@@ -4,26 +4,35 @@
   "description": "Backend API for Task Management System",
   "main": "index.js",
   "scripts": {
-    "dev": "nodemon index.js",
-    "start": "node index.js",
-    "db:migrate": "npx prisma migrate dev",
-    "db:generate": "npx prisma generate",
-    "db:push": "npx prisma db push",
-    "db:studio": "npx prisma studio"
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "lint": "eslint src",
+    "prisma:generate": "prisma generate",
+    "prisma:validate": "prisma validate",
+    "build": "prisma generate"
   },
-  "keywords": ["express", "nodejs", "prisma", "postgresql", "jwt"],
+  "keywords": [
+    "express",
+    "nodejs",
+    "prisma",
+    "postgresql",
+    "jwt"
+  ],
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "express": "^4.18.2",
+    "@prisma/client": "^5.6.0",
+    "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.3.1",
-    "bcryptjs": "^2.4.3",
+    "express": "^4.18.2",
     "jsonwebtoken": "^9.0.2",
-    "zod": "^3.22.4",
-    "@prisma/client": "^5.6.0"
+    "zod": "^3.22.4"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
     "nodemon": "^3.0.1",
     "prisma": "^5.6.0"
   }
