@@ -2,6 +2,11 @@
 name: CI Pipeline
 
 on:
+  push:
+    branches:
+      - develop
+      - main
+
   pull_request:
     branches:
       - develop
@@ -51,3 +56,17 @@ jobs:
     name: Security Pipeline
     needs: ci
     uses: ./.github/workflows/security.yaml
+
+  code-quality:
+    name: Code Quality Pipeline
+    needs: ci
+    uses: ./.github/workflows/code-quality.yaml
+
+  docker:
+    name: Docker Registry Pipeline
+    needs: [security, code-quality]
+    if: github.event_name == 'push'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/docker-registry.yaml
