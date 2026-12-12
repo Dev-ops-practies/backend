@@ -66,7 +66,7 @@ router.get('/', async (req, res) => {
     if (error.name === 'ZodError') {
       return res.status(400).json({
         error: 'Invalid query parameters',
-        details: error.errors.map(err => ({
+        details: error.issues.map(err => ({
           field: err.path.join('.'),
           message: err.message
         }))
@@ -143,7 +143,7 @@ router.post('/', async (req, res) => {
     if (error.name === 'ZodError') {
       return res.status(400).json({
         error: 'Validation failed',
-        details: error.errors.map(err => ({
+        details: error.issues.map(err => ({
           field: err.path.join('.'),
           message: err.message
         }))
@@ -206,7 +206,7 @@ router.put('/:id', async (req, res) => {
     if (error.name === 'ZodError') {
       return res.status(400).json({
         error: 'Validation failed',
-        details: error.errors.map(err => ({
+        details: error.issues.map(err => ({
           field: err.path.join('.'),
           message: err.message
         }))

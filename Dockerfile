@@ -1,11 +1,14 @@
 
-FROM node:22-bookworm-slim AS builder
+FROM node:22-trixie-slim AS builder
 
 WORKDIR /app
 
 RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends openssl \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && npm install --global npm@12.2.3 \
+    && npm cache clean --force
 
 COPY package*.json ./
 COPY prisma ./prisma
@@ -17,13 +20,16 @@ COPY . .
 RUN npx prisma generate
 RUN npm prune --omit=dev
 
-FROM node:22-bookworm-slim AS runner
+FROM node:22-trixie-slim AS runner
 
 WORKDIR /app
 
 RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends openssl \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* \
+    && npm install --global npm@12.2.3 \
+    && npm cache clean --force
 
 ENV NODE_ENV=production
 ENV PORT=4000
