@@ -35,5 +35,11 @@
     "globals": "^17.15.0",
     "nodemon": "^3.0.1",
     "prisma": "^5.6.0"
+  },
+  "overrides": {
+    "body-parser": "1.20.9",
+    "jws": "3.2.3",
+    "path-to-regexp": "0.1.13",
+    "proxy-addr": "2.0.8"
   }
 }
