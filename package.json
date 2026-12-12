@@ -38,7 +38,6 @@
     "globals": "^17.15.0",
     "jscpd": "^5.4.3",
     "knip": "^6.55.0",
-    "nodemon": "^3.0.1",
     "prisma": "^5.6.0"
   },
   "overrides": {
