@@ -9,7 +9,9 @@
     "lint": "eslint src",
     "prisma:generate": "prisma generate",
     "prisma:validate": "prisma validate",
-    "build": "prisma generate"
+    "build": "prisma generate",
+    "quality:duplication": "jscpd",
+    "quality:unused": "knip"
   },
   "keywords": [
     "express",
@@ -32,8 +34,10 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "eslint": "^10.16.0",
+    "eslint-plugin-sonarjs": "^4.2.3",
     "globals": "^17.15.0",
-    "nodemon": "^3.0.1",
+    "jscpd": "^5.4.3",
+    "knip": "^6.55.0",
     "prisma": "^5.6.0"
   },
   "overrides": {

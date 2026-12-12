@@ -1,0 +1,22 @@
+{
+  "threshold": 5,
+  "minLines": 5,
+  "minTokens": 50,
+  "reporters": [
+    "console",
+    "json"
+  ],
+  "output": "reports/jscpd",
+  "path": [
+    "src",
+    "index.js"
+  ],
+  "ignore": [
+    "**/node_modules/**",
+    "**/.next/**",
+    "**/dist/**",
+    "**/coverage/**",
+    "**/*.lock",
+    "**/*.d.ts"
+  ]
+}

@@ -54,3 +54,6 @@ Thumbs.db
 tmp/
 .scannerwork/
 .sonar/
+
+# Quality reports
+reports/

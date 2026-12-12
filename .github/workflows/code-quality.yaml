@@ -1,0 +1,31 @@
+name: Code Quality Pipeline
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Check duplication
+        id: duplication
+        run: npm run quality:duplication
+      - name: Check unused code
+        if: ${{ !cancelled() && (success() || steps.duplication.outcome == 'failure') }}
+        run: npm run quality:unused
+      - name: Upload quality reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: code-quality-reports
+          path: reports/jscpd/
+          if-no-files-found: ignore
