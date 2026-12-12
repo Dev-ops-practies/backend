@@ -1,9 +1,24 @@
 const express = require('express');
 const prisma = require('../utils/prisma');
+const { sendValidationError } = require('../utils/validation-response');
 const { authenticate } = require('../middleware/auth');
 const { taskSchema, updateTaskSchema, taskQuerySchema } = require('../utils/validation');
 
 const router = express.Router();
+
+const taskFields = {
+  id: true,
+  title: true,
+  description: true,
+  status: true,
+  dueDate: true,
+  createdAt: true,
+  updatedAt: true,
+};
+
+async function findOwnedTask(id, userId) {
+  return prisma.task.findFirst({ where: { id, userId } });
+}
 
 // Apply authentication middleware to all task routes
 router.use(authenticate);
@@ -37,15 +52,7 @@ router.get('/', async (req, res) => {
         orderBy,
         skip,
         take: limit,
-        select: {
-          id: true,
-          title: true,
-          description: true,
-          status: true,
-          dueDate: true,
-          createdAt: true,
-          updatedAt: true,
-        },
+        select: taskFields,
       }),
       prisma.task.count({ where }),
     ]);
@@ -64,13 +71,7 @@ router.get('/', async (req, res) => {
     });
   } catch (error) {
     if (error.name === 'ZodError') {
-      return res.status(400).json({
-        error: 'Invalid query parameters',
-        details: error.issues.map(err => ({
-          field: err.path.join('.'),
-          message: err.message
-        }))
-      });
+      return sendValidationError(res, error, 'Invalid query parameters');
     }
 
     console.error('Get tasks error:', error);
@@ -88,15 +89,7 @@ router.get('/:id', async (req, res) => {
         id,
         userId: req.user.id,
       },
-      select: {
-        id: true,
-        title: true,
-        description: true,
-        status: true,
-        dueDate: true,
-        createdAt: true,
-        updatedAt: true,
-      },
+      select: taskFields,
     });
 
     if (!task) {
@@ -124,15 +117,7 @@ router.post('/', async (req, res) => {
         dueDate: dueDate ? new Date(dueDate) : null,
         userId: req.user.id,
       },
-      select: {
-        id: true,
-        title: true,
-        description: true,
-        status: true,
-        dueDate: true,
-        createdAt: true,
-        updatedAt: true,
-      },
+      select: taskFields,
     });
 
     res.status(201).json({
@@ -141,13 +126,7 @@ router.post('/', async (req, res) => {
     });
   } catch (error) {
     if (error.name === 'ZodError') {
-      return res.status(400).json({
-        error: 'Validation failed',
-        details: error.issues.map(err => ({
-          field: err.path.join('.'),
-          message: err.message
-        }))
-      });
+      return sendValidationError(res, error);
     }
 
     console.error('Create task error:', error);
@@ -164,12 +143,7 @@ router.put('/:id', async (req, res) => {
     const validatedData = updateTaskSchema.parse(req.body);
 
     // Check if task exists and belongs to user
-    const existingTask = await prisma.task.findFirst({
-      where: {
-        id,
-        userId: req.user.id,
-      },
-    });
+    const existingTask = await findOwnedTask(id, req.user.id);
 
     if (!existingTask) {
       return res.status(404).json({ error: 'Task not found' });
@@ -187,15 +161,7 @@ router.put('/:id', async (req, res) => {
     const task = await prisma.task.update({
       where: { id },
       data: updateData,
-      select: {
-        id: true,
-        title: true,
-        description: true,
-        status: true,
-        dueDate: true,
-        createdAt: true,
-        updatedAt: true,
-      },
+      select: taskFields,
     });
 
     res.json({
@@ -204,13 +170,7 @@ router.put('/:id', async (req, res) => {
     });
   } catch (error) {
     if (error.name === 'ZodError') {
-      return res.status(400).json({
-        error: 'Validation failed',
-        details: error.issues.map(err => ({
-          field: err.path.join('.'),
-          message: err.message
-        }))
-      });
+      return sendValidationError(res, error);
     }
 
     console.error('Update task error:', error);
@@ -224,12 +184,7 @@ router.patch('/:id/toggle', async (req, res) => {
     const { id } = req.params;
 
     // Check if task exists and belongs to user
-    const existingTask = await prisma.task.findFirst({
-      where: {
-        id,
-        userId: req.user.id,
-      },
-    });
+    const existingTask = await findOwnedTask(id, req.user.id);
 
     if (!existingTask) {
       return res.status(404).json({ error: 'Task not found' });
@@ -240,15 +195,7 @@ router.patch('/:id/toggle', async (req, res) => {
     const task = await prisma.task.update({
       where: { id },
       data: { status: newStatus },
-      select: {
-        id: true,
-        title: true,
-        description: true,
-        status: true,
-        dueDate: true,
-        createdAt: true,
-        updatedAt: true,
-      },
+      select: taskFields,
     });
 
     res.json({
@@ -267,12 +214,7 @@ router.delete('/:id', async (req, res) => {
     const { id } = req.params;
 
     // Check if task exists and belongs to user
-    const existingTask = await prisma.task.findFirst({
-      where: {
-        id,
-        userId: req.user.id,
-      },
-    });
+    const existingTask = await findOwnedTask(id, req.user.id);
 
     if (!existingTask) {
       return res.status(404).json({ error: 'Task not found' });
