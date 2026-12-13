@@ -57,3 +57,6 @@ tmp/
 
 # Quality reports
 reports/
+
+# Local pipeline checks
+/check-local.sh
