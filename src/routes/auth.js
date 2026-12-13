@@ -1,5 +1,6 @@
 const express = require('express');
 const prisma = require('../utils/prisma');
+const { sendValidationError } = require('../utils/validation-response');
 const { hashPassword, comparePassword, generateToken } = require('../utils/auth');
 const { registerSchema, loginSchema } = require('../utils/validation');
 
@@ -49,13 +50,7 @@ router.post('/register', async (req, res) => {
     });
   } catch (error) {
     if (error.name === 'ZodError') {
-      return res.status(400).json({
-        error: 'Validation failed',
-        details: error.errors.map(err => ({
-          field: err.path.join('.'),
-          message: err.message
-        }))
-      });
+      return sendValidationError(res, error);
     }
 
     console.error('Registration error:', error);
@@ -90,7 +85,8 @@ router.post('/login', async (req, res) => {
     const token = generateToken({ userId: user.id });
 
     // Return user data (without password)
-    const { password: _, ...userWithoutPassword } = user;
+    const userWithoutPassword = { ...user };
+    delete userWithoutPassword.password;
 
     res.json({
       message: 'Login successful',
@@ -99,13 +95,7 @@ router.post('/login', async (req, res) => {
     });
   } catch (error) {
     if (error.name === 'ZodError') {
-      return res.status(400).json({
-        error: 'Validation failed',
-        details: error.errors.map(err => ({
-          field: err.path.join('.'),
-          message: err.message
-        }))
-      });
+      return sendValidationError(res, error);
     }
 
     console.error('Login error:', error);

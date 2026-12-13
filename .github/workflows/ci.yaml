@@ -1,0 +1,72 @@
+
+name: CI Pipeline
+
+on:
+  push:
+    branches:
+      - develop
+      - main
+
+  pull_request:
+    branches:
+      - develop
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Backend CI
+    runs-on: ubuntu-latest
+
+    env:
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/task_manager_ci
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: ESLint check
+        run: npm run lint
+
+      - name: Validate Prisma schema
+        run: npx prisma validate
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Check JavaScript syntax
+        run: |
+          find src -name "*.js" -exec node --check {} \;
+
+      - name: Build backend
+        run: npm run build
+
+  security:
+    name: Security Pipeline
+    needs: ci
+    uses: ./.github/workflows/security.yaml
+
+  code-quality:
+    name: Code Quality Pipeline
+    needs: ci
+    uses: ./.github/workflows/code-quality.yaml
+
+  docker:
+    name: Docker Registry Pipeline
+    needs: [security, code-quality]
+    if: github.event_name == 'push'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/docker-registry.yaml
