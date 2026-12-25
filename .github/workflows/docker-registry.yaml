@@ -74,3 +74,10 @@ jobs:
 
           docker push \
             "${{ steps.image.outputs.name }}:${{ github.sha }}"
+
+      - name: Publish production tag
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          docker tag "${{ steps.image.outputs.name }}:${{ github.sha }}" \
+            "${{ steps.image.outputs.name }}:production"
+          docker push "${{ steps.image.outputs.name }}:production"
